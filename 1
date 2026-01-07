@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Detect 2025 - Diagnostic Réseau</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            height: 100vh;
+            margin: 0;
+            background: white;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2E86C1 0%, #1a5490 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 3px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+            flex-shrink: 0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: white;
+            color: #2E86C1;
+            border-bottom: 3px solid #2E86C1;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .input-row-main {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .input-group-inline {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group-inline label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .input-group-inline input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .input-group-inline input::placeholder {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .input-group-inline input:focus {
+            outline: none;
+            border-color: #2E86C1;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2E86C1;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2E86C1 0%, #1a5490 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 134, 193, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2E86C1;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-content {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #2E86C1;
+        }
+
+        .result-diagnostic {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .result-remedes {
+            color: #555;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+
+        .canvas-container {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .history-item {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid #2E86C1;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transform: translateX(3px);
+        }
+
+        .history-date {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .history-diagnostic {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .history-values {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .stats-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stats-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            font-size: 13px;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .help-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .help-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #2E86C1;
+            margin-bottom: 8px;
+        }
+
+        .help-content {
+            font-size: 12px;
+            line-height: 1.5;
+            color: #555;
+            white-space: pre-wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .point0-section {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 15px 0;
+        }
+
+        .point0-title {
+            font-weight: 700;
+            color: #856404;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .point-inputs {
+            background: white;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .point-header {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .small-input-group {
+            margin-bottom: 4px;
+        }
+
+        .small-input-group label {
+            font-size: 10px;
+            margin-bottom: 2px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .small-input-group input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2E86C1;
+            margin-bottom: 15px;
+        }
+
+        .modal-close {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        @media (max-width: 480px) {
+            .input-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔌 E-Detect 2025</h1>
+            <p>Diagnostic Réseau BT - Adam Bounou</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('diagnostic')">Diagnostic</button>
+            <button class="tab" onclick="switchTab('historique')">Historique</button>
+            <button class="tab" onclick="switchTab('aide')">Aide</button>
+        </div>
+
+        <!-- Onglet Diagnostic -->
+        <div id="diagnostic" class="tab-content active">
+            <div class="input-row-main">
+                <div class="input-group-inline">
+                    <label>V1 (V)</label>
+                    <input type="number" step="0.1" id="v1" placeholder="Phase 1">
+                </div>
+                <div class="input-group-inline">
+                    <label>V2 (V)</label>
+                    <input type="number" step="0.1" id="v2" placeholder="Phase 2">
+                </div>
+                <div class="input-group-inline">
+                    <label>V3 (V)</label>
+                    <input type="number" step="0.1" id="v3" placeholder="Phase 3">
+                </div>
+            </div>
+            
+            <div class="input-row-main">
+                <div class="input-group-inline">
+                    <label>U12 (V)</label>
+                    <input type="number" step="0.1" id="u12" placeholder="U 1-2">
+                </div>
+                <div class="input-group-inline">
+                    <label>U23 (V)</label>
+                    <input type="number" step="0.1" id="u23" placeholder="U 2-3">
+                </div>
+                <div class="input-group-inline">
+                    <label>U31 (V)</label>
+                    <input type="number" step="0.1" id="u31" placeholder="U 3-1">
+                </div>
+            </div>
+            
+            <div class="input-row-main">
+                <div class="input-group-inline" style="flex: 1;">
+                    <label>Vmn (V)</label>
+                    <input type="number" step="0.1" id="vmn" placeholder="Masse-neutre" value="0">
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="analyser()">🔍 Analyser</button>
+                <button class="btn btn-secondary" onclick="effacer()">🗑️ Effacer</button>
+            </div>
+
+            <div id="resultBox" class="result-box">
+                <div class="result-title">📊 Résultat de l'analyse</div>
+                <div class="result-content">
+                    <div class="result-diagnostic" id="diagnostic-text"></div>
+                    <div class="result-remedes" id="remedes-text"></div>
+                </div>
+            </div>
+
+            <div id="point0Section" class="point0-section" style="display: none;">
+                <div class="point0-title">🔍 Recherche du point 0</div>
+                
+                <div class="point-inputs">
+                    <div class="point-header">📍 Point de mesure 1</div>
+                    <div class="input-row">
+                        <div class="small-input-group">
+                            <label>V1</label>
+                            <input type="number" step="0.1" id="p1_v1">
+                        </div>
+                        <div class="small-input-group">
+                            <label>V2</label>
+                            <input type="number" step="0.1" id="p1_v2">
+                        </div>
+                        <div class="small-input-group">
+                            <label>V3</label>
+                            <input type="number" step="0.1" id="p1_v3">
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="small-input-group">
+                            <label>U12</label>
+                            <input type="number" step="0.1" id="p1_u12">
+                        </div>
+                        <div class="small-input-group">
+                            <label>U23</label>
+                            <input type="number" step="0.1" id="p1_u23">
+                        </div>
+                        <div class="small-input-group">
+                            <label>U31</label>
+                            <input type="number" step="0.1" id="p1_u31">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="point-inputs">
+                    <div class="point-header">📍 Point de mesure 2</div>
+                    <div class="input-row">
+                        <div class="small-input-group">
+                            <label>V1</label>
+                            <input type="number" step="0.1" id="p2_v1">
+                        </div>
+                        <div class="small-input-group">
+                            <label>V2</label>
+                            <input type="number" step="0.1" id="p2_v2">
+                        </div>
+                        <div class="small-input-group">
+                            <label>V3</label>
+                            <input type="number" step="0.1" id="p2_v3">
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="small-input-group">
+                            <label>U12</label>
+                            <input type="number" step="0.1" id="p2_u12">
+                        </div>
+                        <div class="small-input-group">
+                            <label>U23</label>
+                            <input type="number" step="0.1" id="p2_u23">
+                        </div>
+                        <div class="small-input-group">
+                            <label>U31</label>
+                            <input type="number" step="0.1" id="p2_u31">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="point-inputs">
+                    <div class="point-header">📍 Point de mesure 3</div>
+                    <div class="input-row">
+                        <div class="small-input-group">
+                            <label>V1</label>
+                            <input type="number" step="0.1" id="p3_v1">
+                        </div>
+                        <div class="small-input-group">
+                            <label>V2</label>
+                            <input type="number" step="0.1" id="p3_v2">
+                        </div>
+                        <div class="small-input-group">
+                            <label>V3</label>
+                            <input type="number" step="0.1" id="p3_v3">
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="small-input-group">
+                            <label>U12</label>
+                            <input type="number" step="0.1" id="p3_u12">
+                        </div>
+                        <div class="small-input-group">
+                            <label>U23</label>
+                            <input type="number" step="0.1" id="p3_u23">
+                        </div>
+                        <div class="small-input-group">
+                            <label>U31</label>
+                            <input type="number" step="0.1" id="p3_u31">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="localiserDefaut()">🎯 Localiser le défaut</button>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="fresnelCanvas" width="350" height="350"></canvas>
+            </div>
+        </div>
+
+        <!-- Onglet Historique -->
+        <div id="historique" class="tab-content">
+            <div class="stats-box">
+                <div class="stats-title">📊 Statistiques</div>
+                <div id="statsContent">
+                    <div class="stat-item">
+                        <span>Total diagnostics</span>
+                        <span id="totalDiag">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-danger" onclick="effacerHistorique()">🗑️ Effacer l'historique</button>
+
+            <div id="historyList"></div>
+        </div>
+
+        <!-- Onglet Aide -->
+        <div id="aide" class="tab-content">
+            <div class="help-section">
+                <div class="help-title">📌 CAS 1 - RÉSEAU SAIN</div>
+                <div class="help-content">• Tensions simples : 207V ≤ V ≤ 253V
+• Tensions composées : 390V ≤ U ≤ 440V
+• Vmn ≈ 0V</div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">📌 CAS 2 - RÉSEAU DE GRANDE LONGUEUR</div>
+                <div class="help-content">• Deux tensions simples normales (207-253V)
+• Une tension simple légèrement élevée (>253V)
+• Tensions composées normales</div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">📌 CAS 3 - RUPTURE DE NEUTRE</div>
+                <div class="help-content">• Au moins une tension simple >253V
+• Au moins une tension simple <180V
+• Vmn >15V
+• Tensions composées normales</div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">📌 CAS 4 - FUSION FUSIBLE PAR SURCHARGE</div>
+                <div class="help-content">• Une tension simple ≈ 0V
+• Deux tensions simples normales (200-240V)
+• Deux tensions composées = tensions simples
+• Une tension composée normale</div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">📌 CAS 5 - COURT-CIRCUIT PHASE/NEUTRE</div>
+                <div class="help-content">• Une tension simple ≈ 0V
+• Deux tensions simples survoltées (>260V)
+• Vmn élevée (>15V)
+• Intensités élevées</div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">📌 CAS 8 - COURT-CIRCUIT PHASE/PHASE</div>
+                <div class="help-content">• Une tension composée Uxy ≈ 0V
+• Deux tensions simples confondues (~90V)
+• Une tension simple normale
+• Intensités élevées sur deux phases</div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">📌 CAS 10 - MANQUE PHASE HTA</div>
+                <div class="help-content">• Une tension simple correcte (~230V)
+• Deux tensions simples ≈ V/2 (~115V)
+• Ratios 1/3 et 2/3 de V</div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">ℹ️ NOTES IMPORTANTES</div>
+                <div class="help-content">• E-detect est un outil d'aide au diagnostic
+• La responsabilité finale incombe à l'électricien qualifié
+• Vmn = tension masse-neutre ou intensité résiduelle
+• En cas de doute, effectuer plusieurs mesures
+• L'historique est automatiquement sauvegardé
+
+© 2025 - E-detect - Adam Bounou</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour détails historique -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div class="modal-header" id="modalHeader"></div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // État de l'application
+        let currentDiagnostic = null;
+        let historique = [];
+
+        // Charger l'historique au démarrage
+        try {
+            const saved = localStorage.getItem('edetect_historique');
+            if (saved) {
+                historique = JSON.parse(saved);
+            }
+        } catch (e) {
+            console.error('Erreur chargement historique:', e);
+        }
+
+        // Remèdes
+        const remedes = {
+            "Réseau sain": "Aucune action (contrôles standards).",
+            "Réseau long": "Augmenter mises à la terre du neutre; rééquilibrer les charges.",
+            "Rupture de neutre": "Améliorer terres du neutre; tirer un neutre provisoire; shunter points douteux; recherche voltmétrique/ampèremétrique.\n\n📌 JE CONFIRME AU POSTE :\nVmn > 15V ou Ir > 1A\n\n🔧 ACTION :\nSi le Chargé d'exploitation est d'accord alors laissez uniquement la phase la plus chargée",
+            "Fusion fusible par surcharge": "Visite réseau; remplacer fusible adapté; surveiller intensité après remplacement.",
+            "Court-circuit phase/neutre": "Visite réseau; recherche voltmétrique; localisation du défaut.\n\n📌 JE CONFIRME AU POSTE :\nTension normales, ICC important sur phase et neutre\nVmn > 15V ou Ir > 1A\n\n🔧 ACTION :\nRecherche du point 0 en partant du poste",
+            "Court-circuit phase/neutre + fusion": "Ne pas remplacer fusible avant recherche; visite réseau; recherche voltmétrique.\n\n📌 JE CONFIRME AU POSTE :\nTension simple au bornes du fusible HS\n\n🔧 ACTION :\nRecherche du point 0 en partant du poste",
+            "Court-circuit phase/phase": "Recherche voltmétrique jusqu'au 0V; recherche ampèremétrique.\n\n📌 JE CONFIRME AU POSTE :\nTensions normales ICC important sur 2 phases\n\n🔧 ACTION :\nRecherche du point 0 en partant du poste",
+            "Court-circuit phase/phase + fusion": "Ne pas changer fusible sans éliminer la cause; recherche voltmétrique.\n\n📌 JE CONFIRME AU POSTE :\nTension composée aux bornes du fusible HS\n\n🔧 ACTION :\nRecherche du point 0 en partant du poste",
+            "Court-circuit phase/terre": "Mesure gradients de potentiel; segmenter réseau jusqu'à disparition de Vmn.\n\n📌 JE CONFIRME AU POSTE :\nVmn ou Ir important(e)\n\n🔧 ACTION :\nMesure au poste phase masse pour identifier la phase. Tronçonnage pour localiser",
+            "Manque phase HTA": "Remplacer fusibles HTA si fusion; réparer réseau HTA.\n\n🔧 ACTION :\nRecherche HTA (fusible, ponts..)"
+        };
+
+        // Fonctions utilitaires
+        function near(a, b, tol = 10) {
+            return Math.abs(a - b) <= tol;
+        }
+
+        function uZero(u, tol = 10) {
+            return Math.abs(u) <= tol;
+        }
+
+        function vZero(v, tol = 10) {
+            return Math.abs(v) <= tol;
+        }
+
+        function uEqualsV(u, v, tol = 15) {
+            return Math.abs(u - v) <= tol;
+        }
+
+        // Fonction de changement d'onglet
+        function switchTab(tabName) {
+            // Masquer tous les contenus
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Désactiver tous les boutons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activer l'onglet sélectionné
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Rafraîchir l'historique si nécessaire
+            if (tabName === 'historique') {
+                afficherHistorique();
+            }
+        }
+
+        // Fonction de détection des défauts
+        function detecterDefaut(V1, V2, V3, U12, U23, U31, Vmn = 0) {
+            // CAS 8: Court-circuit phase/phase SANS fusion
+            if (uZero(U12, 10) && near(V1, V2, 15) && V1 < 120 && V2 < 120 && V3 > 180) {
+                if (near(U23, U31, 20) && U23 < 320 && U31 < 320) {
+                    return ["Court-circuit phase 1/2 (sans fusion)", remedes["Court-circuit phase/phase"]];
+                }
+            }
+
+            if (uZero(U23, 10) && near(V2, V3, 15) && V2 < 120 && V3 < 120 && V1 > 180) {
+                if (near(U12, U31, 20) && U12 < 320 && U31 < 320) {
+                    return ["Court-circuit phase 2/3 (sans fusion)", remedes["Court-circuit phase/phase"]];
+                }
+            }
+
+            if (uZero(U31, 10) && near(V3, V1, 15) && V3 < 120 && V1 < 120 && V2 > 180) {
+                if (near(U12, U23, 20) && U12 < 320 && U23 < 320) {
+                    return ["Court-circuit phase 3/1 (sans fusion)", remedes["Court-circuit phase/phase"]];
+                }
+            }
+
+            // CAS 9: Court-circuit phase/phase + fusion
+            if (uZero(U12, 15) && near(V1, V2, 15) && V1 > 200 && V2 > 200) {
+                return ["Court-circuit phase 1/2 + fusion fusible", remedes["Court-circuit phase/phase + fusion"]];
+            }
+
+            if (uZero(U23, 15) && near(V2, V3, 15) && V2 > 200 && V3 > 200) {
+                return ["Court-circuit phase 2/3 + fusion fusible", remedes["Court-circuit phase/phase + fusion"]];
+            }
+
+            if (uZero(U31, 15) && near(V3, V1, 15) && V3 > 200 && V1 > 200) {
+                return ["Court-circuit phase 3/1 + fusion fusible", remedes["Court-circuit phase/phase + fusion"]];
+            }
+
+            // CAS 5: Court-circuit phase/neutre SANS fusion
+            if (vZero(V1, 10) && V2 >= 260 && V3 >= 260) {
+                return ["Court-circuit phase 1/neutre (sans fusion)", remedes["Court-circuit phase/neutre"]];
+            }
+
+            if (vZero(V2, 10) && V1 >= 260 && V3 >= 260) {
+                return ["Court-circuit phase 2/neutre (sans fusion)", remedes["Court-circuit phase/neutre"]];
+            }
+
+            if (vZero(V3, 10) && V1 >= 260 && V2 >= 260) {
+                return ["Court-circuit phase 3/neutre (sans fusion)", remedes["Court-circuit phase/neutre"]];
+            }
+
+            // CAS 6: Court-circuit phase/neutre + fusion
+            if (vZero(V1, 10) && V2 >= 200 && V2 <= 253 && V3 >= 200 && V3 <= 253) {
+                if (uEqualsV(U12, V2, 25) && uEqualsV(U31, V3, 25)) {
+                    if (U12 < 390 && U31 < 390) {
+                        return ["Court-circuit phase 1/neutre + fusion fusible", remedes["Court-circuit phase/neutre + fusion"]];
+                    }
+                }
+            }
+
+            if (vZero(V2, 10) && V1 >= 200 && V1 <= 253 && V3 >= 200 && V3 <= 253) {
+                if (uEqualsV(U12, V1, 25) && uEqualsV(U23, V3, 25)) {
+                    if (U12 < 390 && U23 < 390) {
+                        return ["Court-circuit phase 2/neutre + fusion fusible", remedes["Court-circuit phase/neutre + fusion"]];
+                    }
+                }
+            }
+
+            if (vZero(V3, 10) && V1 >= 200 && V1 <= 253 && V2 >= 200 && V2 <= 253) {
+                if (uEqualsV(U23, V2, 25) && uEqualsV(U31, V1, 25)) {
+                    if (U23 < 390 && U31 < 390) {
+                        return ["Court-circuit phase 3/neutre + fusion fusible", remedes["Court-circuit phase/neutre + fusion"]];
+                    }
+                }
+            }
+
+            // CAS 4: Fusion fusible par surcharge
+            if (vZero(V1, 10) && V2 >= 200 && V2 <= 240 && V3 >= 200 && V3 <= 240) {
+                if (uEqualsV(U12, V2, 15) && uEqualsV(U31, V3, 15)) {
+                    return ["Fusion fusible phase 1 (surcharge)", remedes["Fusion fusible par surcharge"]];
+                }
+            }
+
+            if (vZero(V2, 10) && V1 >= 200 && V1 <= 240 && V3 >= 200 && V3 <= 240) {
+                if (uEqualsV(U12, V1, 15) && uEqualsV(U23, V3, 15)) {
+                    return ["Fusion fusible phase 2 (surcharge)", remedes["Fusion fusible par surcharge"]];
+                }
+            }
+
+            if (vZero(V3, 10) && V1 >= 200 && V1 <= 240 && V2 >= 200 && V2 <= 240) {
+                if (uEqualsV(U23, V2, 15) && uEqualsV(U31, V1, 15)) {
+                    return ["Fusion fusible phase 3 (surcharge)", remedes["Fusion fusible par surcharge"]];
+                }
+            }
+
+            // CAS 3: Rupture de neutre
+            const maxV = Math.max(V1, V2, V3);
+            const minV = Math.min(V1, V2, V3);
+            
+            if (maxV > 253 && minV < 180 && Vmn > 15) {
+                if (U12 >= 390 && U23 >= 390 && U31 >= 390) {
+                    return ["Rupture de neutre", remedes["Rupture de neutre"]];
+                }
+            }
+
+            // CAS 10: Manque phase HTA
+            const sorted = [V1, V2, V3].sort((a, b) => b - a);
+            if (sorted[0] >= 200 && sorted[0] <= 253) {
+                if (sorted[1] >= 100 && sorted[1] <= 130 && sorted[2] >= 100 && sorted[2] <= 130) {
+                    return ["Manque phase HTA", remedes["Manque phase HTA"]];
+                }
+            }
+
+            // CAS 2: Réseau de grande longueur
+            const normalCount = [V1, V2, V3].filter(v => v >= 207 && v <= 253).length;
+            const highCount = [V1, V2, V3].filter(v => v > 253 && v < 270).length;
+            
+            if (normalCount === 2 && highCount === 1) {
+                if (U12 >= 390 && U23 >= 390 && U31 >= 390) {
+                    return ["Réseau de grande longueur", remedes["Réseau long"]];
+                }
+            }
+
+            // CAS 1: Réseau sain
+            if (V1 >= 207 && V1 <= 253 && V2 >= 207 && V2 <= 253 && V3 >= 207 && V3 <= 253) {
+                if (U12 >= 390 && U12 <= 440 && U23 >= 390 && U23 <= 440 && U31 >= 390 && U31 <= 440) {
+                    if (Vmn <= 5) {
+                        return ["Réseau sain", remedes["Réseau sain"]];
+                    }
+                }
+            }
+
+            // CAS 7: Court-circuit phase/terre
+            if (Vmn > 15) {
+                return ["Court-circuit phase/terre probable", remedes["Court-circuit phase/terre"]];
+            }
+
+            return ["Défaut non identifié", "Effectuer des mesures complémentaires. Vérifier les connexions et refaire le diagnostic."];
+        }
+
+        // Fonction d'analyse
+        function analyser() {
+            const V1 = parseFloat(document.getElementById('v1').value) || 0;
+            const V2 = parseFloat(document.getElementById('v2').value) || 0;
+            const V3 = parseFloat(document.getElementById('v3').value) || 0;
+            const U12 = parseFloat(document.getElementById('u12').value) || 0;
+            const U23 = parseFloat(document.getElementById('u23').value) || 0;
+            const U31 = parseFloat(document.getElementById('u31').value) || 0;
+            const Vmn = parseFloat(document.getElementById('vmn').value) || 0;
+
+            if (V1 === 0 && V2 === 0 && V3 === 0) {
+                alert('Veuillez entrer au moins les tensions simples V1, V2, V3');
+                return;
+            }
+
+            const [diagnostic, remede] = detecterDefaut(V1, V2, V3, U12, U23, U31, Vmn);
+            
+            currentDiagnostic = {
+                date: new Date().toLocaleString('fr-FR'),
+                V1, V2, V3, U12, U23, U31, Vmn,
+                diagnostic,
+                remede
+            };
+
+            // Afficher le résultat
+            document.getElementById('diagnostic-text').textContent = diagnostic;
+            document.getElementById('remedes-text').textContent = remede;
+            document.getElementById('resultBox').classList.add('visible');
+
+            // Afficher section point 0 si nécessaire
+            const showPoint0 = diagnostic.includes('Court-circuit') && !diagnostic.includes('fusion');
+            document.getElementById('point0Section').style.display = showPoint0 ? 'block' : 'none';
+
+            // Sauvegarder dans l'historique
+            historique.unshift(currentDiagnostic);
+            if (historique.length > 50) historique.pop();
+            
+            try {
+                localStorage.setItem('edetect_historique', JSON.stringify(historique));
+            } catch (e) {
+                console.error('Erreur sauvegarde:', e);
+            }
+
+            // Dessiner le diagramme de Fresnel
+            dessinerFresnel(V1, V2, V3);
+        }
+
+        // Fonction d'effacement
+        function effacer() {
+            document.getElementById('v1').value = '';
+            document.getElementById('v2').value = '';
+            document.getElementById('v3').value = '';
+            document.getElementById('u12').value = '';
+            document.getElementById('u23').value = '';
+            document.getElementById('u31').value = '';
+            document.getElementById('vmn').value = '0';
+            document.getElementById('resultBox').classList.remove('visible');
+            document.getElementById('point0Section').style.display = 'none';
+            
+            const canvas = document.getElementById('fresnelCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Fonction de dessin du diagramme de Fresnel
+        function dessinerFresnel(V1, V2, V3) {
+            const canvas = document.getElementById('fresnelCanvas');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const scale = 0.6;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grille de fond
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            for (let i = 50; i <= 250; i += 50) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, i * scale, 0, 2 * Math.PI);
+                ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = '#ccc';
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+
+            // Vecteurs des tensions
+            const angles = [0, -120, 120];
+            const colors = ['#e74c3c', '#27ae60', '#3498db'];
+            const labels = ['V1', 'V2', 'V3'];
+            const values = [V1, V2, V3];
+
+            values.forEach((v, i) => {
+                if (v > 0) {
+                    const angle = (angles[i] * Math.PI) / 180;
+                    const x = centerX + v * scale * Math.cos(angle);
+                    const y = centerY + v * scale * Math.sin(angle);
+
+                    ctx.strokeStyle = colors[i];
+                    ctx.fillStyle = colors[i];
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+                    ctx.fill();
+
+                    ctx.font = 'bold 14px Arial';
+                    ctx.fillText(`${labels[i]} (${v.toFixed(0)}V)`, x + 10, y - 10);
+                }
+            });
+
+            // Point central
+            ctx.fillStyle = '#333';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        // Fonction de localisation du défaut
+        function localiserDefaut() {
+            const p1 = {
+                v1: parseFloat(document.getElementById('p1_v1').value) || 0,
+                v2: parseFloat(document.getElementById('p1_v2').value) || 0,
+                v3: parseFloat(document.getElementById('p1_v3').value) || 0
+            };
+            const p2 = {
+                v1: parseFloat(document.getElementById('p2_v1').value) || 0,
+                v2: parseFloat(document.getElementById('p2_v2').value) || 0,
+                v3: parseFloat(document.getElementById('p2_v3').value) || 0
+            };
+            const p3 = {
+                v1: parseFloat(document.getElementById('p3_v1').value) || 0,
+                v2: parseFloat(document.getElementById('p3_v2').value) || 0,
+                v3: parseFloat(document.getElementById('p3_v3').value) || 0
+            };
+
+            const points = [p1, p2, p3];
+            let minSum = Infinity;
+            let pointDefaut = 0;
+
+            points.forEach((p, i) => {
+                const sum = p.v1 + p.v2 + p.v3;
+                if (sum < minSum && sum > 0) {
+                    minSum = sum;
+                    pointDefaut = i + 1;
+                }
+            });
+
+            if (pointDefaut > 0) {
+                alert(`🎯 Le défaut se situe probablement près du point de mesure ${pointDefaut}\n\nSomme des tensions: ${minSum.toFixed(1)}V`);
+            } else {
+                alert('Veuillez entrer les mesures des 3 points');
+            }
+        }
+
+        // Fonction d'affichage de l'historique
+        function afficherHistorique() {
+            const historyList = document.getElementById('historyList');
+            const totalDiag = document.getElementById('totalDiag');
+            
+            totalDiag.textContent = historique.length;
+
+            if (historique.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div>Aucun diagnostic enregistré</div>
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = historique.map((item, index) => `
+                <div class="history-item" onclick="afficherDetail(${index})">
+                    <div class="history-date">${item.date}</div>
+                    <div class="history-diagnostic">${item.diagnostic}</div>
+                    <div class="history-values">V1=${item.V1}V | V2=${item.V2}V | V3=${item.V3}V | Vmn=${item.Vmn}V</div>
+                </div>
+            `).join('');
+        }
+
+        // Fonction d'effacement de l'historique
+        function effacerHistorique() {
+            if (confirm('Voulez-vous vraiment effacer tout l\'historique ?')) {
+                historique = [];
+                localStorage.removeItem('edetect_historique');
+                afficherHistorique();
+            }
+        }
+
+        // Fonction d'affichage des détails
+        function afficherDetail(index) {
+            const item = historique[index];
+            document.getElementById('modalHeader').textContent = item.diagnostic;
+            document.getElementById('modalBody').innerHTML = `
+                <div style="margin-bottom: 15px;">
+                    <strong>Date:</strong> ${item.date}
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>Tensions simples:</strong><br>
+                    V1 = ${item.V1}V<br>
+                    V2 = ${item.V2}V<br>
+                    V3 = ${item.V3}V
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>Tensions composées:</strong><br>
+                    U12 = ${item.U12}V<br>
+                    U23 = ${item.U23}V<br>
+                    U31 = ${item.U31}V
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>Vmn:</strong> ${item.Vmn}V
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <strong>Remèdes:</strong><br>
+                    <div style="white-space: pre-wrap; background: #f8f9fa; padding: 10px; border-radius: 6px; margin-top: 5px;">${item.remede}</div>
+                </div>
+            `;
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        // Fonction de fermeture du modal
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        // Initialisation au chargement
+        window.addEventListener('load', () => {
+            afficherHistorique();
+        });
+    </script>
+</body>
+</html>
